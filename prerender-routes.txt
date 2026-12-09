@@ -21,6 +21,7 @@
 /blog/https-redirect-traefik-with-automatic-certificats-from-cluster-issuer-with-infomaniak
 /blog/init-7
 /blog/kubernetes-dashboard-no-kong-proxy
+/blog/kubernetes-rolling-update-visualizer
 /blog/lenovo-chromebook-plus-14
 /blog/lenovo-ideapad-duet-5-chromebook
 /blog/llama-cpp-docker-rocm
