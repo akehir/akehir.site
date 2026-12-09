@@ -23,6 +23,7 @@
 // Pages by importance
 @use 'app/pages/home/home.component';
 @use 'app/pages/blog/blog';
+@use 'app/pages/blog/entries/2026/kubernetes-rolling-update-visualizer/rolling-update-visualizer.component';
 @use 'app/pages/project/project.component';
 @use 'app/pages/imprint/imprint.component';
 @use 'app/pages/privacy/privacy.component';

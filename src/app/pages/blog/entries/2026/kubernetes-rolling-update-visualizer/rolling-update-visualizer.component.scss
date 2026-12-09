@@ -1,0 +1,447 @@
+/*
+ * Styles for the Kubernetes Rolling Update Visualizer
+ * (src/app/pages/blog/entries/2026/kubernetes-rolling-update-visualizer/rolling-update-visualizer.component.ts).
+ *
+ * Applied globally via styles.scss (the component uses ViewEncapsulation.None),
+ * so every rule is scoped under .kru.
+ *
+ * The blog applies "ake-blog div { max-width: 55ch; margin: 21rem auto }" and a
+ * ":first-child { padding-top: 21rem }" rule to every descendant div, and the
+ * site root font-size is 62.5% — so everything here is px-based, with selectors
+ * specific enough to out-rank those blog rules (>= 0,2,0; ".kru.kru" beats
+ * "ake-blog div:first-child").
+ */
+
+.kru,
+.kru * {
+  max-width: none;
+  margin: 0;
+  box-sizing: border-box;
+  font-family: 'Courier New', ui-monospace, monospace;
+}
+
+ake-blog .kru div:first-child {
+  padding-top: 0;
+}
+
+
+ake-blog div.kru:first-child {
+  padding-top: 0;
+}
+
+.kru {
+  background: #0d0d0d;
+  color: #ececec;
+  font-size: 12px;
+  border: 4px solid #000;
+  box-shadow: 10px 10px 0 0 #000;
+  overflow: hidden;
+}
+
+.kru .kru-titlebar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 12px;
+  padding: 4px 12px;
+  background: #ffe93d;
+  color: #000;
+  border-bottom: 4px solid #000;
+}
+
+.kru .kru-title {
+  font-size: 14px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+}
+
+.kru .kru-subtitle {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+}
+
+.kru .kru-statusgrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  background: #000;
+  border-bottom: 4px solid #000;
+}
+
+@media (min-width: 640px) {
+  .kru .kru-statusgrid {
+    grid-template-columns: repeat(6, 1fr);
+  }
+}
+
+.kru .kru-statuscell {
+  background: #161616;
+  padding: 3px 6px;
+  text-align: center;
+}
+
+.kru .kru-statusval {
+  font-size: 18px;
+  font-weight: 900;
+  line-height: 1.1;
+}
+
+.kru .kru-label {
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: #8a8a8a;
+}
+
+.kru .kru-strong {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.kru .kru-right {
+  margin-left: auto;
+}
+
+.kru .kru-banner {
+  padding: 4px 12px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.25em;
+  background: #00ff41;
+  color: #000;
+  border-bottom: 4px solid #000;
+}
+
+.kru .kru-banner.kru-blink {
+  animation: kru-blink 0.8s steps(1) infinite;
+}
+
+@keyframes kru-blink {
+  0%,
+  100% {
+    background: #ff3b3b;
+  }
+  50% {
+    background: #ffe93d;
+  }
+}
+
+.kru .kru-trafficbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 12px;
+  border-bottom: 4px solid #000;
+}
+
+.kru .kru-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border: 1px solid #555;
+}
+
+.kru .kru-controls {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px 12px;
+  padding: 10px 12px;
+  border-bottom: 4px solid #000;
+}
+
+@media (min-width: 640px) {
+  .kru .kru-controls {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1280px) {
+  .kru .kru-controls {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.kru .kru-heading {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: #8a8a8a;
+  margin-bottom: 4px;
+}
+
+.kru .kru-fields {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.kru .kru-field span {
+  display: block;
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #8a8a8a;
+  margin-bottom: 1px;
+}
+
+.kru .kru-input,
+.kru .kru-select {
+  width: 100%;
+  background: #000;
+  color: #ffe93d;
+  border: 2px solid #666;
+  border-radius: 0;
+  padding: 2px 4px;
+  font-size: 12px;
+}
+
+.kru .kru-input:focus,
+.kru .kru-select:focus {
+  outline: none;
+  border-color: #ffe93d;
+}
+
+.kru .kru-warn {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #ff3b3b;
+  margin-top: 3px;
+}
+
+.kru .kru-hint {
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #8a8a8a;
+  margin-top: 3px;
+}
+
+.kru .kru-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border-bottom: 4px solid #000;
+}
+
+.kru .kru-deploy {
+  background: #00ff41;
+  color: #000;
+  border: 2px solid #000;
+  border-radius: 0;
+  box-shadow: 3px 3px 0 0 #000;
+  padding: 7px 18px;
+  font-size: 13px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  cursor: pointer;
+}
+
+.kru .kru-deploy:active {
+  translate: 3px 3px;
+  box-shadow: none;
+}
+
+.kru .kru-reset {
+  background: transparent;
+  color: #bbb;
+  border: 2px solid #666;
+  border-radius: 0;
+  padding: 6px 12px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  cursor: pointer;
+}
+
+.kru .kru-pods {
+  padding: 10px 12px;
+}
+
+.kru .kru-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+.kru .kru-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #bbb;
+}
+
+.kru .kru-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border: 1px solid #000;
+}
+
+.kru .kru-podgrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+@media (min-width: 640px) {
+  .kru .kru-podgrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1280px) {
+  .kru .kru-podgrid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.kru .kru-pod {
+  border: 2px solid #000;
+  padding: 5px 6px;
+  color: #f4f4f4;
+}
+
+.kru .kru-podhead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.kru .kru-podname {
+  font-size: 11px;
+  font-weight: 900;
+  word-break: break-all;
+}
+
+.kru .kru-podgen {
+  font-size: 9px;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.kru .kru-podrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  margin-top: 3px;
+}
+
+.kru .kru-bar {
+  height: 5px;
+  border: 1px solid #000;
+  background: rgba(255, 255, 255, 0.15);
+  margin-top: 3px;
+}
+
+.kru .kru-barfill {
+  height: 100%;
+  background: #ffe93d;
+}
+
+.kru .kru-probegrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  text-align: center;
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  margin-top: 4px;
+}
+
+.kru .kru-probecell {
+  height: 10px;
+  border: 1px solid #000;
+  margin: 1px 0;
+}
+
+.kru .kru-podrest {
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  text-align: right;
+  margin-top: 3px;
+}
+
+.kru .kru-empty {
+  grid-column: 1 / -1;
+  padding: 16px;
+  text-align: center;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: #8a8a8a;
+}
+
+.kru .kru-footgrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1px;
+  background: #000;
+  border-top: 4px solid #000;
+}
+
+@media (min-width: 1024px) {
+  .kru .kru-footgrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.kru .kru-footpanel {
+  background: #0d0d0d;
+  padding: 8px 12px;
+}
+
+.kru .kru-eventlist {
+  list-style: none;
+  padding: 0;
+}
+
+.kru .kru-event {
+  display: flex;
+  gap: 8px;
+  font-size: 10px;
+  line-height: 1.35;
+}
+
+.kru .kru-eventat {
+  flex-shrink: 0;
+  color: #8a8a8a;
+}
+
+.kru .kru-muted {
+  font-size: 10px;
+  color: #8a8a8a;
+}
+
+.kru .kru-pre {
+  font-size: 10px;
+  line-height: 1.25;
+  color: #9fe870;
+  overflow-x: auto;
+  white-space: pre;
+  font-family: 'Courier New', ui-monospace, monospace;
+}

@@ -40,7 +40,7 @@ scan-gitleaks:
 
 build:
   stage: build
-  image: registry.akehir.com:443/infra/node-with-chrome/node-with-chrome
+  image: registry.akehir.com/infra/node-with-chrome/node-with-chrome
   rules:
     - if: '$CI_COMMIT_REF_SLUG == "master"'
       changes:

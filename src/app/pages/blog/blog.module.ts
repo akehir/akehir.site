@@ -4,6 +4,7 @@ import { Route, RouterModule, Routes } from '@angular/router';
 import { BlogComponent } from './blog.component';
 import { EntriesComponent } from './entries.component';
 
+import rawMarkdown_kubernetes_rolling_update_visualizer from '../../../assets/blog/2026/kubernetes-rolling-update-visualizer.md?raw';
 import rawMarkdown_fixing_docker_connection_problems_to_github_composer_git_clone_pip_install_during_docker_build_in_gitlab_cicd_with_docker_dind from '../../../assets/blog/2026/fixing-docker-connection-problems-to-github-composer-git-clone-pip-install-during-docker-build-in-gitlab-cicd-with-docker-dind.md?raw';
 import rawMarkdown_how_to_get_a_shell_and_execute_dynamic_linux_commands_in_a_docker_container_during_a_docker_build from '../../../assets/blog/2026/how-to-get-a-shell-and-execute-dynamic-linux-commands-in-a-docker-container-during-a-docker-build.md?raw';
 import rawMarkdown_slay_the_spire_2_game_review from '../../../assets/blog/2026/slay-the-spire-2-game-review.md?raw';
@@ -86,6 +87,32 @@ export interface BlogData {
 type BlogRoute = Route & { data: BlogData };
 
 export const blogEntries: BlogRoute[] = [
+  {
+    path: 'kubernetes-rolling-update-visualizer',
+    title: 'Kubernetes Rolling Update Visualizer',
+    data: {
+      title: 'Kubernetes Rolling Update Visualizer',
+      author: 'Raphael Ochsenbein',
+      categories: [
+        'Kubernetes',
+        'Infrastructure',
+        'Self-Hosting',
+        'Programming',
+      ],
+      mainCategory: 'Kubernetes',
+      publishedDate: '2026-12-09',
+      modifiedDate: '2026-12-09',
+      routerLink: '/blog/kubernetes-rolling-update-visualizer',
+      content: '/assets/blog/2026/kubernetes-rolling-update-visualizer.md',
+      contentRaw: rawMarkdown_kubernetes_rolling_update_visualizer,
+      source:
+        'https://git.akehir.com/akehir/akehir.site/-/blob/master/src/assets/blog/2026/kubernetes-rolling-update-visualizer.md',
+    },
+    loadComponent: () =>
+      import('./entries/2026/kubernetes-rolling-update-visualizer/kubernetes-rolling-update-visualizer.component').then(
+        c => c.KubernetesRollingUpdateVisualizerComponent
+      ),
+  },
   {
     path: 'fixing-docker-connection-problems-to-github-composer-git-clone-pip-install-during-docker-build-in-gitlab-cicd-with-docker-dind',
     title:

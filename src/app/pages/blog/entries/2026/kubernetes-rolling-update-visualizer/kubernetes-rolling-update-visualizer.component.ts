@@ -1,0 +1,23 @@
+import { Component, ViewEncapsulation } from '@angular/core';
+import { BlogEntryContainerComponent } from '../../blog-entry-container.component';
+import { RollingUpdateVisualizerComponent } from './rolling-update-visualizer.component';
+
+@Component({
+  selector: 'ake-blog-kubernetes-rolling-update-visualizer',
+  template: `
+    <div>
+      <h1>Kubernetes Rolling Update Visualiser</h1>
+      <p><em>Published: 2026-12-09</em></p>
+      <h2>Introduction</h2>
+      <p>Below is the a small visual tool to show how a kubernetes rolling update functions.</p>
+      <p>I wanted the tool in order to be able to quickly play around with the configuration values and get an intuition of how exactly a deployment will work.</p>
+      <p>Therefore I asked Qwen Flash Next to quickly build a small visualisation for me.</p>
+    </div>
+    <ake-rolling-update-visualizer></ake-rolling-update-visualizer>
+    <ake-blog-entry-container></ake-blog-entry-container>
+  `,
+  styleUrls: [],
+  encapsulation: ViewEncapsulation.None,
+  imports: [BlogEntryContainerComponent, RollingUpdateVisualizerComponent],
+})
+export class KubernetesRollingUpdateVisualizerComponent {}
