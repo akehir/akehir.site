@@ -33,12 +33,9 @@ The full live deployment manifest can be seen [here](https://git.akehir.com/akeh
 
 ## Source
 
-The visualizer is a single Angular component with zero dependencies beyond
-Angular signals — the whole simulation is a `setInterval` reconcile loop.
-
-The source can be found [here](https://git.akehir.com/akehir/akehir.site/-/blob/master/src/app/pages/blog/entries/2026/kubernetes-rolling-update-visualizer/rolling-update-visualizer.component.ts).
+The visualizer is a single Angular component; the source can be found [here](https://git.akehir.com/akehir/akehir.site/-/blob/master/src/app/pages/blog/entries/2026/kubernetes-rolling-update-visualizer/rolling-update-visualizer.component.ts).
 
 ## References
 
-- https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#rolling-update-deployment
-- https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/
+- [k8s deployment](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#rolling-update-deployment)
+- [k8s probes](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/)

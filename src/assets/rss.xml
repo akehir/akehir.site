@@ -48,8 +48,6 @@ spec:
 
 The full live deployment manifest can be seen [here](https://git.akehir.com/akehir/akehir.site/-/blob/master/manifests/deployment.yaml).
 
-
-
 ## Source
 
 The visualizer is a single Angular component with zero dependencies beyond

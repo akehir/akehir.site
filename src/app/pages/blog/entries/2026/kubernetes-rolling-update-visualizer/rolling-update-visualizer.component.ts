@@ -19,6 +19,7 @@ interface Pod {
   gen: Generation;
   phase: PodPhase;
   ready: boolean;
+  readySince: number | null;
   startupDone: boolean;
   bornAt: number;
   containerStartedAt: number | null;
@@ -41,6 +42,8 @@ interface SimConfig {
   replicas: number;
   maxSurge: number;
   maxUnavailable: number;
+  minReadySeconds: number;
+  terminationGrace: number;
   podStartupTime: number;
   failureRate: number;
   startupFailureThreshold: number;
@@ -64,7 +67,6 @@ interface SimEvent {
 const GEN_HASH: Record<Generation, string> = { 1: '7d4f9', 2: 'b8c2e' };
 const TICK_MS = 100;
 const TICK_S = 0.1;
-const TERM_GRACE = 1.2;
 const BACKOFF = 3;
 const CREATE_DELAY = 0.6;
 const TRAFFIC_INTERVAL = 0.35;
@@ -159,6 +161,30 @@ const COLOR_NONE = '#1a1a1a';
                 [value]="cfg().maxUnavailable"
                 (input)="setNum('maxUnavailable', $event)" />
             </label>
+            <label class="kru-field">
+              <span>minReady (s)</span>
+              <input
+                class="kru-input"
+                type="number"
+                min="0"
+                max="600"
+                [value]="cfg().minReadySeconds"
+                (input)="setNum('minReadySeconds', $event)" />
+            </label>
+            <label class="kru-field">
+              <span>gracePeriod (s)</span>
+              <input
+                class="kru-input"
+                type="number"
+                min="0"
+                max="300"
+                [value]="cfg().terminationGrace"
+                (input)="setNum('terminationGrace', $event)" />
+            </label>
+          </div>
+          <div class="kru-hint">
+            minReady only gates rollout progress (availableReplicas) — the
+            service routes to ready pods immediately
           </div>
           @if (cfg().maxSurge === 0 && cfg().maxUnavailable === 0) {
             <div class="kru-warn">
@@ -321,11 +347,11 @@ const COLOR_NONE = '#1a1a1a';
             <div class="kru-pod" [style.background-color]="podColor(pod)">
               <div class="kru-podhead">
                 <span class="kru-podname">{{ pod.name }}</span>
-                <span class="kru-podgen">v{{ pod.gen }}</span>
+                <span class="kru-podgen">v{{ revOf(pod.gen) }}</span>
               </div>
               <div class="kru-podrow">
                 <span>{{ podStatus(pod) }}</span>
-                <span>{{ pod.ready ? 'ready ✓' : 'ready ✗' }}</span>
+                <span>{{ podReadyText(pod) }}</span>
               </div>
               <div class="kru-bar">
                 <div class="kru-barfill" [style.width.%]="progress(pod)"></div>
@@ -407,6 +433,8 @@ export class RollingUpdateVisualizerComponent {
     replicas: 3,
     maxSurge: 2,
     maxUnavailable: 1,
+    minReadySeconds: 0,
+    terminationGrace: 10,
     podStartupTime: 8,
     failureRate: 0,
     startupFailureThreshold: 3,
@@ -420,6 +448,12 @@ export class RollingUpdateVisualizerComponent {
 
   protected readonly gen = signal<Generation>(1);
   protected readonly revision = signal(1);
+  // ReplicaSet revision per generation; bumped on each deploy so the pods'
+  // version labels always match the revision shown on the deploy button
+  protected readonly revByGen = signal<Record<Generation, number>>({
+    1: 1,
+    2: 2,
+  });
   protected readonly pods = signal<Pod[]>([]);
   protected readonly events = signal<SimEvent[]>([]);
 
@@ -436,6 +470,7 @@ export class RollingUpdateVisualizerComponent {
 
   protected readonly counts = computed(() => {
     const pods = this.pods();
+    const c = this.cfg();
     const target = this.gen();
     const live = pods.filter(p => p.phase !== 'Terminating');
     const newLive = live.filter(p => p.gen === target);
@@ -443,6 +478,7 @@ export class RollingUpdateVisualizerComponent {
     return {
       live,
       ready: live.filter(p => p.ready),
+      available: live.filter(p => this.isAvailable(p, c)).length,
       newLive,
       oldLive,
       oldRemaining:
@@ -479,7 +515,7 @@ export class RollingUpdateVisualizerComponent {
 
   protected readonly manifest = computed(() => {
     const c = this.cfg();
-    const { live, ready, newLive } = this.counts();
+    const { live, ready, available, newLive } = this.counts();
     const unavailable = Math.max(0, live.length - ready.length);
     return [
       'apiVersion: apps/v1',
@@ -488,6 +524,7 @@ export class RollingUpdateVisualizerComponent {
       '  name: akehir-site',
       'spec:',
       `  replicas: ${c.replicas}`,
+      `  minReadySeconds: ${c.minReadySeconds}`,
       '  strategy:',
       '    type: RollingUpdate',
       '    rollingUpdate:',
@@ -495,6 +532,7 @@ export class RollingUpdateVisualizerComponent {
       `      maxUnavailable: ${c.maxUnavailable}`,
       '  template:',
       '    spec:',
+      `      terminationGracePeriodSeconds: ${c.terminationGrace}`,
       '      containers:',
       '        - name: akehir-site',
       '          startupProbe:',
@@ -515,6 +553,7 @@ export class RollingUpdateVisualizerComponent {
       `  replicas: ${live.length}`,
       `  updatedReplicas: ${newLive.length}`,
       `  readyReplicas: ${ready.length}`,
+      `  availableReplicas: ${available}`,
       `  unavailableReplicas: ${unavailable}`,
     ].join('\n');
   });
@@ -532,7 +571,7 @@ export class RollingUpdateVisualizerComponent {
     if (!Number.isFinite(raw)) {
       return;
     }
-    const value = Math.min(Math.max(Math.round(raw), 0), 24);
+    const value = Math.max(Math.round(raw), 0);
     this.cfg.update(c => ({ ...c, [key]: value }));
   }
 
@@ -544,10 +583,13 @@ export class RollingUpdateVisualizerComponent {
   }
 
   protected deploy(): void {
-    this.gen.update(g => (g === 1 ? 2 : 1));
-    this.revision.update(r => r + 1);
+    const nextGen: Generation = this.gen() === 1 ? 2 : 1;
+    const nextRev = this.revision() + 1;
+    this.revByGen.update(r => ({ ...r, [nextGen]: nextRev }));
+    this.gen.set(nextGen);
+    this.revision.set(nextRev);
     this.log(
-      `deployment/akehir-site rollout started → replicaSet-${GEN_HASH[this.gen()]} (rev ${this.revision()})`,
+      `deployment/akehir-site rollout started → replicaSet-${GEN_HASH[nextGen]} (rev ${nextRev})`,
       COLOR_NEW
     );
   }
@@ -557,6 +599,7 @@ export class RollingUpdateVisualizerComponent {
     this.podSeq = 0;
     this.requests = 0;
     this.revision.set(1);
+    this.revByGen.set({ 1: 1, 2: 2 });
     this.nextTrafficAt = TRAFFIC_INTERVAL;
     this.lastPulseAt = Number.NEGATIVE_INFINITY;
     this.lastTerminationAt = Number.NEGATIVE_INFINITY;
@@ -564,6 +607,10 @@ export class RollingUpdateVisualizerComponent {
     this.events.set([]);
     this.pods.set(this.seed());
     this.log('deployment reset', '#9a9a9a');
+  }
+
+  protected revOf(gen: Generation): number {
+    return this.revByGen()[gen];
   }
 
   protected podStatus(pod: Pod): string {
@@ -576,6 +623,25 @@ export class RollingUpdateVisualizerComponent {
         : 'ContainerCreating';
     }
     return 'Running';
+  }
+
+  protected podReadyText(pod: Pod): string {
+    if (!pod.ready) {
+      return 'ready ✗';
+    }
+    const minReady = this.cfg().minReadySeconds;
+    const remaining = (pod.readySince ?? this.now) + minReady - this.now;
+    return remaining > 0
+      ? `ready · avail in ${remaining.toFixed(1)}s`
+      : 'ready ✓';
+  }
+
+  private isAvailable(pod: Pod, c: SimConfig): boolean {
+    return (
+      pod.phase !== 'Terminating' &&
+      pod.ready &&
+      this.now - (pod.readySince ?? this.now) >= c.minReadySeconds
+    );
   }
 
   protected podColor(pod: Pod): string {
@@ -635,6 +701,7 @@ export class RollingUpdateVisualizerComponent {
       pod.containerStartedAt = 0;
       pod.startupDone = true;
       pod.ready = true;
+      pod.readySince = this.now - this.cfg().minReadySeconds;
       pod.nextStartupAt = null;
       pod.nextLiveAt = this.cfg().livenessPeriod;
       return pod;
@@ -650,6 +717,7 @@ export class RollingUpdateVisualizerComponent {
       gen,
       phase: 'Running',
       ready: false,
+      readySince: null,
       startupDone: false,
       bornAt: this.now,
       containerStartedAt: this.now + CREATE_DELAY,
@@ -680,7 +748,7 @@ export class RollingUpdateVisualizerComponent {
     pods = pods.filter(
       p =>
         p.phase !== 'Terminating' ||
-        this.now - (p.terminatingAt ?? 0) < TERM_GRACE
+        this.now - (p.terminatingAt ?? 0) < c.terminationGrace
     );
     pods = this.reconcile(pods, c);
     this.sendTraffic(pods);
@@ -759,12 +827,14 @@ export class RollingUpdateVisualizerComponent {
   private markReady(pod: Pod): void {
     pod.startupDone = true;
     pod.ready = true;
+    pod.readySince = this.now;
     pod.nextStartupAt = null;
     this.log(`pod/${pod.name} ready`, COLOR_OK);
   }
 
   private crash(pod: Pod, reason: string): void {
     pod.ready = false;
+    pod.readySince = null;
     pod.startupDone = false;
     pod.containerStartedAt = null;
     pod.crashUntil = this.now + BACKOFF;
@@ -786,7 +856,6 @@ export class RollingUpdateVisualizerComponent {
     const live = pods.filter(p => p.phase !== 'Terminating');
     const newPods = live.filter(p => p.gen === target);
     const oldPods = live.filter(p => p.gen !== target);
-    const newReady = newPods.filter(p => p.ready).length;
 
     let created = 0;
     while (
@@ -808,15 +877,23 @@ export class RollingUpdateVisualizerComponent {
       return pods;
     }
     if (oldPods.length > 0) {
-      const oldReady = oldPods.filter(p => p.ready).length;
-      const surged = newReady >= c.replicas;
-      const withinBudget = oldReady - 1 >= c.replicas - unavailableBudget;
-      if (surged || withinBudget) {
-        const victim =
-          oldPods.find(p => p.ready) ?? (surged ? oldPods[0] : undefined);
-        if (victim) {
-          this.terminate(victim);
-        }
+      // Kubernetes checks the maxUnavailable budget against the total
+      // Available replicas of BOTH replica sets: ready (and minReadySeconds-
+      // stable) new pods create the headroom to bring old pods down, which
+      // is what keeps multi-batch rollouts (maxSurge + maxUnavailable <
+      // replicas) moving instead of deadlocking. Removing an old pod that
+      // is not ready never reduces availability, so it is always allowed.
+      const available = live.filter(p => this.isAvailable(p, c)).length;
+      const oldAvailable = oldPods.filter(p => this.isAvailable(p, c));
+      const withinBudget = available - 1 >= c.replicas - unavailableBudget;
+      const victim =
+        oldAvailable.length > 0 && withinBudget
+          ? oldAvailable[0]
+          : oldPods.some(p => p.ready)
+            ? undefined
+            : oldPods[0];
+      if (victim) {
+        this.terminate(victim);
       }
       return pods;
     }
@@ -835,10 +912,11 @@ export class RollingUpdateVisualizerComponent {
     }
     pod.phase = 'Terminating';
     pod.ready = false;
+    pod.readySince = null;
     pod.terminatingAt = this.now;
     this.lastTerminationAt = this.now;
     this.log(
-      `pod/${pod.name} terminating (grace period ${TERM_GRACE}s)`,
+      `pod/${pod.name} terminating (grace period ${this.cfg().terminationGrace}s)`,
       COLOR_TERM
     );
   }

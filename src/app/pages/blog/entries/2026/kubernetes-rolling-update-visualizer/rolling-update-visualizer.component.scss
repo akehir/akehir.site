@@ -28,6 +28,13 @@ ake-blog div.kru:first-child {
   padding-top: 0;
 }
 
+/* keep the visualizer from stretching too wide on very large screens */
+.kru.kru {
+  max-width: 1200px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
 .kru {
   background: #0d0d0d;
   color: #ececec;

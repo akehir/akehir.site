@@ -20,7 +20,10 @@ import { RollingUpdateVisualizerComponent } from './rolling-update-visualizer.co
       </p>
       <p>
         Therefore I asked Qwen Flash Next to quickly build a small visualisation
-        for me.
+        for me. The tool is available below.
+      </p>
+      <p>
+        I recommend playing around with the different settings, such as replicas, minReadySeconds, maxSurge, maxUnavailable, terminationGracePeriodSeconds, initialDelaySeconds. The visualisation shows if traffic hits the pod, and which probes are called.
       </p>
     </div>
     <ake-rolling-update-visualizer></ake-rolling-update-visualizer>
