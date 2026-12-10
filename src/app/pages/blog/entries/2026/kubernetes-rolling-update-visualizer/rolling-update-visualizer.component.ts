@@ -881,17 +881,19 @@ export class RollingUpdateVisualizerComponent {
       // Available replicas of BOTH replica sets: ready (and minReadySeconds-
       // stable) new pods create the headroom to bring old pods down, which
       // is what keeps multi-batch rollouts (maxSurge + maxUnavailable <
-      // replicas) moving instead of deadlocking. Removing an old pod that
-      // is not ready never reduces availability, so it is always allowed.
+      // replicas) moving instead of deadlocking. Replacing a not-ready old
+      // pod is likewise only allowed while the remaining pods still satisfy
+      // the budget — when everything is crashing, the rollout stalls in
+      // CrashLoopBackOff instead of churning fresh pods.
       const available = live.filter(p => this.isAvailable(p, c)).length;
+      const desiredAvailable = c.replicas - unavailableBudget;
       const oldAvailable = oldPods.filter(p => this.isAvailable(p, c));
-      const withinBudget = available - 1 >= c.replicas - unavailableBudget;
       const victim =
-        oldAvailable.length > 0 && withinBudget
+        oldAvailable.length > 0 && available - 1 >= desiredAvailable
           ? oldAvailable[0]
-          : oldPods.some(p => p.ready)
-            ? undefined
-            : oldPods[0];
+          : available >= desiredAvailable
+            ? oldPods.find(p => !p.ready)
+            : undefined;
       if (victim) {
         this.terminate(victim);
       }

@@ -23,7 +23,10 @@ import { RollingUpdateVisualizerComponent } from './rolling-update-visualizer.co
         for me. The tool is available below.
       </p>
       <p>
-        I recommend playing around with the different settings, such as replicas, minReadySeconds, maxSurge, maxUnavailable, terminationGracePeriodSeconds, initialDelaySeconds. The visualisation shows if traffic hits the pod, and which probes are called.
+        I recommend playing around with the different settings, such as
+        replicas, minReadySeconds, maxSurge, maxUnavailable,
+        terminationGracePeriodSeconds, initialDelaySeconds. The visualisation
+        shows if traffic hits the pod, and which probes are called. This affords the development of an intuition on how kubernetes deployments progress.
       </p>
     </div>
     <ake-rolling-update-visualizer></ake-rolling-update-visualizer>
