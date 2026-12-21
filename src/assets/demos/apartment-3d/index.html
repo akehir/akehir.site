@@ -1,0 +1,1106 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>3D Apartment Plan — Drusbergstrasse 14</title>
+    <meta
+      name="description"
+      content="Interactive 3D model of our apartment floor plan built with three.js." />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+        background: #16181d;
+        font-family:
+          Inter,
+          Segoe UI,
+          Helvetica,
+          Arial,
+          sans-serif;
+      }
+      #c {
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      #tip {
+        position: fixed;
+        left: 14px;
+        bottom: 14px;
+        padding: 8px 14px;
+        background: rgba(22, 24, 28, 0.92);
+        border: 1px solid #3a4048;
+        border-radius: 8px;
+        color: #ece9e1;
+        font-size: 14px;
+        font-weight: 600;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.15s;
+      }
+      #tip small {
+        display: block;
+        font-weight: 400;
+        color: #a9a296;
+      }
+      #hint {
+        position: fixed;
+        right: 14px;
+        bottom: 14px;
+        color: #6d675e;
+        font-size: 12px;
+        pointer-events: none;
+      }
+    </style>
+  </head>
+  <body>
+    <a
+      id="back"
+      href="/blog/3d-apartment-plan-in-home-assistant"
+      style="
+        position: fixed;
+        top: 12px;
+        left: 14px;
+        z-index: 2;
+        color: #9aa0a8;
+        font-size: 13px;
+        text-decoration: none;
+        font-family:
+          Inter,
+          Segoe UI,
+          Arial,
+          sans-serif;
+      "
+      >&larr; akehir.com/blog</a
+    >
+    <div id="c"></div>
+    <div id="tip"></div>
+    <div id="hint">
+      drag to rotate &middot; scroll to zoom &middot; click a room
+    </div>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./vendor/three.module.js",
+          "three/addons/": "./vendor/jsm/"
+        }
+      }
+    </script>
+    <script type="module">
+      import * as THREE from 'three';
+      import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+      const S = {
+        rooms: [
+          {
+            name: 'Living',
+            x0: 0.0,
+            y0: 0.0,
+            x1: 4.64,
+            y1: 3.56,
+            color: '#4e3e30',
+            area: 16.5,
+          },
+          {
+            name: 'Dining',
+            x0: 0.0,
+            y0: 3.68,
+            x1: 4.64,
+            y1: 8.97,
+            color: '#473829',
+            area: 24.6,
+          },
+          {
+            name: 'Hall',
+            x0: 4.76,
+            y0: 0.0,
+            x1: 7.4,
+            y1: 4.4,
+            color: '#3b3e43',
+            area: 13.6,
+          },
+          {
+            name: 'Kitchen',
+            x0: 4.76,
+            y0: 4.52,
+            x1: 7.4,
+            y1: 8.97,
+            color: '#41484f',
+            area: 12.3,
+          },
+          {
+            name: 'Bedroom 2',
+            x0: 7.52,
+            y0: 0.0,
+            x1: 11.9,
+            y1: 3.26,
+            color: '#453628',
+            area: 14.3,
+          },
+          {
+            name: 'Bedroom 1',
+            x0: 7.52,
+            y0: 5.45,
+            x1: 11.9,
+            y1: 8.97,
+            color: '#4e3e30',
+            area: 15.4,
+          },
+          {
+            name: 'Bathroom',
+            x0: 8.52,
+            y0: 3.38,
+            x1: 11.9,
+            y1: 5.33,
+            color: '#3a434a',
+            area: 6.6,
+          },
+          {
+            name: 'WC',
+            x0: 7.52,
+            y0: 3.38,
+            x1: 8.4,
+            y1: 5.33,
+            color: '#3a434a',
+            area: 1.9,
+          },
+        ],
+        loggia: [-1.7, 4.8, -0.3, 7.1],
+        wh: 1.05,
+        objects: [
+          {
+            kind: 'box',
+            x0: -1.88,
+            y0: -0.48,
+            x1: 12.38,
+            y1: 9.450000000000001,
+            h: 0.1,
+            top: '#33373e',
+            side: '#24272c',
+          },
+          {
+            kind: 'box',
+            x0: -0.3,
+            y0: -0.3,
+            x1: 5.6,
+            y1: 0.0,
+            h: 1.05,
+            top: '#7f786d',
+            side: '#4c473f',
+          },
+          {
+            kind: 'box',
+            x0: 6.7,
+            y0: -0.3,
+            x1: 12.2,
+            y1: 0.0,
+            h: 1.05,
+            top: '#7f786d',
+            side: '#4c473f',
+          },
+          {
+            kind: 'box',
+            x0: -0.3,
+            y0: 8.97,
+            x1: 0.3,
+            y1: 9.270000000000001,
+            h: 1.05,
+            top: '#7f786d',
+            side: '#4c473f',
+          },
+          {
+            kind: 'box',
+            x0: 1.5,
+            y0: 8.97,
+            x1: 5.0,
+            y1: 9.270000000000001,
+            h: 1.05,
+            top: '#7f786d',
+            side: '#4c473f',
+          },
+          {
+            kind: 'box',
+            x0: 5.9,
+            y0: 8.97,
+            x1: 9.0,
+            y1: 9.270000000000001,
+            h: 1.05,
+            top: '#7f786d',
+            side: '#4c473f',
+          },
+          {
+            kind: 'box',
+            x0: 10.8,
+            y0: 8.97,
+            x1: 12.2,
+            y1: 9.270000000000001,
+            h: 1.05,
+            top: '#7f786d',
+            side: '#4c473f',
+          },
+          {
+            kind: 'box',
+            x0: -0.3,
+            y0: -0.3,
+            x1: 0.0,
+            y1: 0.7,
+            h: 1.05,
+            top: '#7f786d',
+            side: '#4c473f',
+          },
+          {
+            kind: 'box',
+            x0: -0.3,
+            y0: 2.9,
+            x1: 0.0,
+            y1: 5.2,
+            h: 1.05,
+            top: '#7f786d',
+            side: '#4c473f',
+          },
+          {
+            kind: 'box',
+            x0: -0.3,
+            y0: 6.7,
+            x1: 0.0,
+            y1: 9.27,
+            h: 1.05,
+            top: '#7f786d',
+            side: '#4c473f',
+          },
+          {
+            kind: 'box',
+            x0: 11.9,
+            y0: -0.3,
+            x1: 12.200000000000001,
+            y1: 0.6,
+            h: 1.05,
+            top: '#7f786d',
+            side: '#4c473f',
+          },
+          {
+            kind: 'box',
+            x0: 11.9,
+            y0: 2.3,
+            x1: 12.200000000000001,
+            y1: 3.75,
+            h: 1.05,
+            top: '#7f786d',
+            side: '#4c473f',
+          },
+          {
+            kind: 'box',
+            x0: 11.9,
+            y0: 4.5,
+            x1: 12.200000000000001,
+            y1: 6.1,
+            h: 1.05,
+            top: '#7f786d',
+            side: '#4c473f',
+          },
+          {
+            kind: 'box',
+            x0: 11.9,
+            y0: 7.9,
+            x1: 12.200000000000001,
+            y1: 9.27,
+            h: 1.05,
+            top: '#7f786d',
+            side: '#4c473f',
+          },
+          {
+            kind: 'box',
+            x0: 4.64,
+            y0: 0.0,
+            x1: 4.76,
+            y1: 1.1,
+            h: 1.05,
+            top: '#7f786d',
+            side: '#4c473f',
+          },
+          {
+            kind: 'box',
+            x0: 4.64,
+            y0: 2.0,
+            x1: 4.76,
+            y1: 3.56,
+            h: 1.05,
+            top: '#7f786d',
+            side: '#4c473f',
+          },
+          {
+            kind: 'box',
+            x0: 4.64,
+            y0: 4.52,
+            x1: 4.76,
+            y1: 5.0,
+            h: 1.05,
+            top: '#7f786d',
+            side: '#4c473f',
+          },
+          {
+            kind: 'box',
+            x0: 4.64,
+            y0: 5.9,
+            x1: 4.76,
+            y1: 8.97,
+            h: 1.05,
+            top: '#7f786d',
+            side: '#4c473f',
+          },
+          {
+            kind: 'box',
+            x0: 0.0,
+            y0: 3.56,
+            x1: 1.7,
+            y1: 3.68,
+            h: 1.05,
+            top: '#7f786d',
+            side: '#4c473f',
+          },
+          {
+            kind: 'box',
+            x0: 3.1,
+            y0: 3.56,
+            x1: 4.64,
+            y1: 3.68,
+            h: 1.05,
+            top: '#7f786d',
+            side: '#4c473f',
+          },
+          {
+            kind: 'box',
+            x0: 7.4,
+            y0: 0.0,
+            x1: 7.52,
+            y1: 0.9,
+            h: 1.05,
+            top: '#7f786d',
+            side: '#4c473f',
+          },
+          {
+            kind: 'box',
+            x0: 7.4,
+            y0: 1.8,
+            x1: 7.52,
+            y1: 3.0,
+            h: 1.05,
+            top: '#7f786d',
+            side: '#4c473f',
+          },
+          {
+            kind: 'box',
+            x0: 7.4,
+            y0: 3.85,
+            x1: 7.52,
+            y1: 8.97,
+            h: 1.05,
+            top: '#7f786d',
+            side: '#4c473f',
+          },
+          {
+            kind: 'box',
+            x0: 4.76,
+            y0: 4.4,
+            x1: 5.3,
+            y1: 4.52,
+            h: 1.05,
+            top: '#7f786d',
+            side: '#4c473f',
+          },
+          {
+            kind: 'box',
+            x0: 6.2,
+            y0: 4.4,
+            x1: 7.4,
+            y1: 4.52,
+            h: 1.05,
+            top: '#7f786d',
+            side: '#4c473f',
+          },
+          {
+            kind: 'box',
+            x0: 8.4,
+            y0: 2.9,
+            x1: 8.52,
+            y1: 3.6,
+            h: 1.05,
+            top: '#7f786d',
+            side: '#4c473f',
+          },
+          {
+            kind: 'box',
+            x0: 8.4,
+            y0: 4.45,
+            x1: 8.52,
+            y1: 5.33,
+            h: 1.05,
+            top: '#7f786d',
+            side: '#4c473f',
+          },
+          {
+            kind: 'box',
+            x0: 7.52,
+            y0: 3.26,
+            x1: 11.9,
+            y1: 3.38,
+            h: 1.05,
+            top: '#7f786d',
+            side: '#4c473f',
+          },
+          {
+            kind: 'box',
+            x0: 7.52,
+            y0: 5.33,
+            x1: 11.9,
+            y1: 5.45,
+            h: 1.05,
+            top: '#7f786d',
+            side: '#4c473f',
+          },
+          { kind: 'window', v: 'v', a0: 0.7, a1: 2.9, o0: -0.3, o1: 0.0 },
+          {
+            kind: 'window',
+            v: 'h',
+            a0: 0.3,
+            a1: 1.5,
+            o0: 8.97,
+            o1: 9.270000000000001,
+          },
+          {
+            kind: 'window',
+            v: 'h',
+            a0: 5.0,
+            a1: 5.9,
+            o0: 8.97,
+            o1: 9.270000000000001,
+          },
+          {
+            kind: 'window',
+            v: 'h',
+            a0: 9.0,
+            a1: 10.8,
+            o0: 8.97,
+            o1: 9.270000000000001,
+          },
+          {
+            kind: 'window',
+            v: 'v',
+            a0: 0.6,
+            a1: 2.3,
+            o0: 11.9,
+            o1: 12.200000000000001,
+          },
+          {
+            kind: 'window',
+            v: 'v',
+            a0: 3.75,
+            a1: 4.5,
+            o0: 11.9,
+            o1: 12.200000000000001,
+          },
+          {
+            kind: 'window',
+            v: 'v',
+            a0: 6.1,
+            a1: 7.9,
+            o0: 11.9,
+            o1: 12.200000000000001,
+          },
+          { kind: 'window', v: 'h', a0: 5.35, a1: 5.55, o0: -0.3, o1: 0.0 },
+          { kind: 'window', v: 'h', a0: 6.75, a1: 6.95, o0: -0.3, o1: 0.0 },
+          {
+            kind: 'box',
+            x0: -1.7,
+            y0: 4.8,
+            x1: -0.3,
+            y1: 7.1,
+            h: 0.06,
+            top: '#40444a',
+            side: '#2e3238',
+          },
+          {
+            kind: 'box',
+            x0: -1.7,
+            y0: 4.8,
+            x1: -0.3,
+            y1: 4.96,
+            h: 1.05,
+            top: '#6e675d',
+            side: '#4c473f',
+          },
+          {
+            kind: 'box',
+            x0: -1.7,
+            y0: 6.9399999999999995,
+            x1: -0.3,
+            y1: 7.1,
+            h: 1.05,
+            top: '#6e675d',
+            side: '#4c473f',
+          },
+          {
+            kind: 'box',
+            x0: -1.7,
+            y0: 4.8,
+            x1: -1.54,
+            y1: 7.1,
+            h: 0.45,
+            top: '#6e675d',
+            side: '#4c473f',
+          },
+          {
+            kind: 'furn',
+            x0: 0.3,
+            y0: 0.15,
+            x1: 2.5,
+            y1: 0.6,
+            h: 0.72,
+            top: '#74876f',
+            side: '#63755f',
+          },
+          {
+            kind: 'furn',
+            x0: 0.3,
+            y0: 0.15,
+            x1: 2.5,
+            y1: 0.6,
+            h: 0.42,
+            top: '#82967c',
+            side: '#74866d',
+          },
+          {
+            kind: 'furn',
+            x0: 0.2,
+            y0: 3.06,
+            x1: 1.6,
+            y1: 3.5,
+            h: 0.42,
+            top: '#6b635a',
+            side: '#5c544c',
+          },
+          {
+            kind: 'furn',
+            x0: 0.35,
+            y0: 3.1,
+            x1: 1.45,
+            y1: 3.18,
+            h: 1.18,
+            top: '#0c0d0f',
+            side: '#000000',
+          },
+          {
+            kind: 'furn',
+            x0: 4.05,
+            y0: 2.3,
+            x1: 4.52,
+            y1: 3.5,
+            h: 1.3,
+            top: '#c9ae7e',
+            side: '#b0976a',
+          },
+          {
+            kind: 'furn',
+            x0: 1.7,
+            y0: 1.8,
+            x1: 2.5,
+            y1: 2.6,
+            h: 0.38,
+            top: '#96714a',
+            side: '#7d5c39',
+          },
+          {
+            kind: 'furn',
+            x0: 1.55,
+            y0: 5.55,
+            x1: 2.55,
+            y1: 7.45,
+            h: 0.74,
+            top: '#96714a',
+            side: '#7d5c39',
+          },
+          {
+            kind: 'furn',
+            x0: 0.95,
+            y0: 5.6,
+            x1: 1.41,
+            y1: 6.06,
+            h: 0.46,
+            top: '#9c9078',
+            side: '#8a7e68',
+          },
+          {
+            kind: 'furn',
+            x0: 3.15,
+            y0: 5.6,
+            x1: 3.61,
+            y1: 6.06,
+            h: 0.46,
+            top: '#9c9078',
+            side: '#8a7e68',
+          },
+          {
+            kind: 'furn',
+            x0: 0.95,
+            y0: 6.55,
+            x1: 1.41,
+            y1: 7.01,
+            h: 0.46,
+            top: '#9c9078',
+            side: '#8a7e68',
+          },
+          {
+            kind: 'furn',
+            x0: 3.15,
+            y0: 6.55,
+            x1: 3.61,
+            y1: 7.01,
+            h: 0.46,
+            top: '#9c9078',
+            side: '#8a7e68',
+          },
+          {
+            kind: 'furn',
+            x0: 0.95,
+            y0: 7.5,
+            x1: 1.41,
+            y1: 7.96,
+            h: 0.46,
+            top: '#9c9078',
+            side: '#8a7e68',
+          },
+          {
+            kind: 'furn',
+            x0: 3.15,
+            y0: 7.5,
+            x1: 3.61,
+            y1: 7.96,
+            h: 0.46,
+            top: '#9c9078',
+            side: '#8a7e68',
+          },
+          {
+            kind: 'furn',
+            x0: 2.05,
+            y0: 8.32,
+            x1: 3.35,
+            y1: 8.92,
+            h: 1.95,
+            top: '#9a8b73',
+            side: '#847660',
+          },
+          {
+            kind: 'furn',
+            x0: 4.8,
+            y0: 4.56,
+            x1: 5.42,
+            y1: 8.4,
+            h: 0.92,
+            top: '#c2b9ab',
+            side: '#4f463d',
+          },
+          {
+            kind: 'furn',
+            x0: 5.42,
+            y0: 8.35,
+            x1: 7.36,
+            y1: 8.92,
+            h: 0.92,
+            top: '#c2b9ab',
+            side: '#4f463d',
+          },
+          {
+            kind: 'furn',
+            x0: 4.8,
+            y0: 4.56,
+            x1: 5.42,
+            y1: 5.4,
+            h: 1.22,
+            top: '#c2b9ab',
+            side: '#4f463d',
+          },
+          {
+            kind: 'furn',
+            x0: 6.82,
+            y0: 0.06,
+            x1: 7.36,
+            y1: 2.1,
+            h: 2.06,
+            top: '#9a8b73',
+            side: '#847660',
+          },
+          {
+            kind: 'furn',
+            x0: 4.82,
+            y0: 0.06,
+            x1: 5.34,
+            y1: 1.2,
+            h: 0.46,
+            top: '#a89c84',
+            side: '#94886f',
+          },
+          {
+            kind: 'furn',
+            x0: 9.75,
+            y0: 0.5,
+            x1: 11.85,
+            y1: 2.5,
+            h: 0.5,
+            top: '#cfcbc0',
+            side: '#b3aea2',
+          },
+          {
+            kind: 'furn',
+            x0: 11.3,
+            y0: 0.5,
+            x1: 11.85,
+            y1: 2.5,
+            h: 0.78,
+            top: '#cfcbc0',
+            side: '#b3aea2',
+          },
+          {
+            kind: 'furn',
+            x0: 9.25,
+            y0: 0.55,
+            x1: 9.7,
+            y1: 1.0,
+            h: 0.42,
+            top: '#7d5c39',
+            side: '#6b4f31',
+          },
+          {
+            kind: 'furn',
+            x0: 10.15,
+            y0: 6.05,
+            x1: 11.85,
+            y1: 7.65,
+            h: 0.5,
+            top: '#cfcbc0',
+            side: '#b3aea2',
+          },
+          {
+            kind: 'furn',
+            x0: 11.3,
+            y0: 6.05,
+            x1: 11.85,
+            y1: 7.65,
+            h: 0.78,
+            top: '#cfcbc0',
+            side: '#b3aea2',
+          },
+          {
+            kind: 'furn',
+            x0: 9.7,
+            y0: 6.05,
+            x1: 10.1,
+            y1: 6.5,
+            h: 0.42,
+            top: '#7d5c39',
+            side: '#6b4f31',
+          },
+          {
+            kind: 'furn',
+            x0: 11.02,
+            y0: 3.55,
+            x1: 11.85,
+            y1: 5.25,
+            h: 0.55,
+            top: '#e6e4de',
+            side: '#c9d0d5',
+          },
+          {
+            kind: 'furn',
+            x0: 11.12,
+            y0: 3.65,
+            x1: 11.75,
+            y1: 5.15,
+            h: 0.6,
+            top: '#cfd8de',
+            side: '#b8c2c9',
+          },
+          {
+            kind: 'furn',
+            x0: 9.6,
+            y0: 3.42,
+            x1: 11.3,
+            y1: 3.92,
+            h: 0.85,
+            top: '#e6e4de',
+            side: '#c9d0d5',
+          },
+          {
+            kind: 'furn',
+            x0: 7.98,
+            y0: 4.55,
+            x1: 8.36,
+            y1: 5.02,
+            h: 0.42,
+            top: '#e6e4de',
+            side: '#c9d0d5',
+          },
+          {
+            kind: 'furn',
+            x0: 7.56,
+            y0: 3.42,
+            x1: 8.1,
+            y1: 3.8,
+            h: 0.8,
+            top: '#e6e4de',
+            side: '#c9d0d5',
+          },
+        ],
+        floors: [
+          {
+            kind: 'floor',
+            x0: 0.0,
+            y0: 0.0,
+            x1: 4.64,
+            y1: 3.56,
+            top: '#4e3e30',
+          },
+          {
+            kind: 'floor',
+            x0: 0.0,
+            y0: 3.68,
+            x1: 4.64,
+            y1: 8.97,
+            top: '#473829',
+          },
+          {
+            kind: 'floor',
+            x0: 4.76,
+            y0: 0.0,
+            x1: 7.4,
+            y1: 4.4,
+            top: '#3b3e43',
+          },
+          {
+            kind: 'floor',
+            x0: 4.76,
+            y0: 4.52,
+            x1: 7.4,
+            y1: 8.97,
+            top: '#41484f',
+          },
+          {
+            kind: 'floor',
+            x0: 7.52,
+            y0: 0.0,
+            x1: 11.9,
+            y1: 3.26,
+            top: '#453628',
+          },
+          {
+            kind: 'floor',
+            x0: 7.52,
+            y0: 5.45,
+            x1: 11.9,
+            y1: 8.97,
+            top: '#4e3e30',
+          },
+          {
+            kind: 'floor',
+            x0: 8.52,
+            y0: 3.38,
+            x1: 11.9,
+            y1: 5.33,
+            top: '#3a434a',
+          },
+          {
+            kind: 'floor',
+            x0: 7.52,
+            y0: 3.38,
+            x1: 8.4,
+            y1: 5.33,
+            top: '#3a434a',
+          },
+          {
+            kind: 'floor',
+            x0: -1.7,
+            y0: 4.8,
+            x1: -0.3,
+            y1: 7.1,
+            top: '#3e4248',
+          },
+        ],
+      };
+      const W = 11.9,
+        D = 8.97,
+        WH = S.wh;
+      const box3 = document.getElementById('c');
+      const renderer = new THREE.WebGLRenderer({
+        antialias: true,
+        alpha: true,
+      });
+      box3.appendChild(renderer.domElement);
+      renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 200);
+      camera.position.set(-6.5, 12.5, 15.5);
+      const ctl = new OrbitControls(camera, renderer.domElement);
+      ctl.target.set(W / 2, 0.6, D / 2);
+      ctl.enableDamping = true;
+      ctl.maxPolarAngle = Math.PI * 0.49;
+      ctl.minDistance = 4;
+      ctl.maxDistance = 45;
+      scene.add(new THREE.HemisphereLight(0xffffff, 0x3a3f46, 1.05));
+      const dl = new THREE.DirectionalLight(0xfff4e0, 1.6);
+      dl.position.set(-8, 14, 6);
+      scene.add(dl);
+      const dl2 = new THREE.DirectionalLight(0xbcd0ff, 0.5);
+      dl2.position.set(10, 8, -6);
+      scene.add(dl2);
+      const roomMeshes = [];
+      function addBox(o, opt = {}) {
+        const w = o.x1 - o.x0,
+          d = o.y1 - o.y0,
+          h = o.h;
+        if (w <= 0.001 || d <= 0.001 || h <= 0.001) return;
+        const top = new THREE.Color(o.top),
+          side = new THREE.Color(o.side || o.top);
+        const mats = [
+          side,
+          side,
+          top,
+          new THREE.Color(0x121316),
+          side,
+          side,
+        ].map(
+          c =>
+            new THREE.MeshLambertMaterial({
+              color: c,
+              transparent: opt.alpha !== undefined,
+              opacity: opt.alpha ?? 1,
+            })
+        );
+        const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mats);
+        m.position.set(
+          o.x0 + w / 2,
+          (o.y0 ? o.base || 0 : o.base || 0) + h / 2,
+          o.y0 + d / 2
+        );
+        scene.add(m);
+        if (opt.room) {
+          m.userData.room = opt.room;
+          roomMeshes.push(m);
+        }
+        return m;
+      }
+      for (const f of S.floors) {
+        const r = S.rooms.find(
+          r => f.x0 === r.x0 && f.y0 === r.y0 && f.x1 === r.x1 && f.y1 === r.y1
+        );
+        const m = addBox({ ...f, h: 0.05, base: 0.1 }, r ? { room: r } : {});
+        if (r) r.floorMesh = m;
+      }
+      for (const o of S.objects) addBox({ ...o, base: o.h <= 0.11 ? 0 : 0.15 });
+      // balcony glass railing (open west edge of loggia)
+      const L = S.loggia;
+      addBox(
+        {
+          x0: L[0],
+          y0: L[1] + 0.06,
+          x1: L[0] + 0.05,
+          y1: L[3] - 0.06,
+          h: 0.55,
+          base: 0.55,
+          top: '#7fa8c8',
+          side: '#7fa8c8',
+        },
+        { alpha: 0.35 }
+      );
+      // room label sprites
+      function sprite(r) {
+        const cv = document.createElement('canvas');
+        cv.width = 512;
+        cv.height = 160;
+        const g = cv.getContext('2d');
+        g.font = '600 56px Inter,Segoe UI,Arial';
+        g.textAlign = 'center';
+        g.textBaseline = 'middle';
+        g.lineWidth = 10;
+        g.strokeStyle = 'rgba(12,14,17,.85)';
+        g.strokeText(r.name, 256, 52);
+        g.fillStyle = '#edeae2';
+        g.fillText(r.name, 256, 52);
+        g.font = '400 38px Inter,Segoe UI,Arial';
+        g.strokeText(r.area.toFixed(1) + ' m\u00b2', 256, 116);
+        g.fillStyle = '#b3ab9d';
+        g.fillText(r.area.toFixed(1) + ' m\u00b2', 256, 116);
+        const t = new THREE.CanvasTexture(cv);
+        const sp = new THREE.Sprite(
+          new THREE.SpriteMaterial({
+            map: t,
+            depthTest: false,
+            transparent: true,
+          })
+        );
+        const sc = Math.min(2.6, 1.35 + r.area / 14);
+        sp.scale.set(sc, (sc * 160) / 512, 1);
+        sp.position.set((r.x0 + r.x1) / 2, WH + 1.15, (r.y0 + r.y1) / 2);
+        scene.add(sp);
+      }
+      S.rooms.forEach(sprite);
+      // picking
+      const ray = new THREE.Raycaster(),
+        mouse = new THREE.Vector2();
+      const tip = document.getElementById('tip');
+      let down = null,
+        prevHi = null;
+      renderer.domElement.addEventListener(
+        'pointerdown',
+        e => (down = [e.clientX, e.clientY])
+      );
+      renderer.domElement.addEventListener('pointerup', e => {
+        if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6)
+          return;
+        const b = renderer.domElement.getBoundingClientRect();
+        mouse.set(
+          ((e.clientX - b.left) / b.width) * 2 - 1,
+          -(((e.clientY - b.top) / b.height) * 2 - 1)
+        );
+        ray.setFromCamera(mouse, camera);
+        const hit = ray.intersectObjects(roomMeshes)[0];
+        if (prevHi) {
+          prevHi.material[2].color.copy(prevHi.userData.baseTop);
+          prevHi = null;
+        }
+        if (hit) {
+          const r = hit.object.userData.room;
+          // r.name comes from our own generated scene.json (static, no untrusted input)
+          tip.innerHTML =
+            r.name +
+            '<small>' +
+            r.area.toFixed(1) +
+            ' m\u00b2 &middot; ' +
+            (r.x1 - r.x0).toFixed(2) +
+            ' \u00d7 ' +
+            (r.y1 - r.y0).toFixed(2) +
+            ' m</small>';
+          tip.style.opacity = 1;
+          const fm = r.floorMesh;
+          fm.userData.baseTop = fm.material[2].color.clone();
+          fm.material[2].color.multiplyScalar(1.45);
+          prevHi = fm;
+        } else tip.style.opacity = 0;
+      });
+      function resize() {
+        const w = box3.clientWidth,
+          h = box3.clientHeight;
+        renderer.setSize(w, h);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+      }
+      new ResizeObserver(resize).observe(box3);
+      resize();
+      (function loop() {
+        requestAnimationFrame(loop);
+        ctl.update();
+        renderer.render(scene, camera);
+      })();
+    </script>
+  </body>
+</html>

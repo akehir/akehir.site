@@ -5,6 +5,7 @@ import { BlogComponent } from './blog.component';
 import { EntriesComponent } from './entries.component';
 
 import rawMarkdown_kubernetes_rolling_update_visualizer from '../../../assets/blog/2026/kubernetes-rolling-update-visualizer.md?raw';
+import rawMarkdown_3d_apartment_plan_in_home_assistant from '../../../assets/blog/2026/3d-apartment-plan-in-home-assistant.md?raw';
 import rawMarkdown_fixing_docker_connection_problems_to_github_composer_git_clone_pip_install_during_docker_build_in_gitlab_cicd_with_docker_dind from '../../../assets/blog/2026/fixing-docker-connection-problems-to-github-composer-git-clone-pip-install-during-docker-build-in-gitlab-cicd-with-docker-dind.md?raw';
 import rawMarkdown_how_to_get_a_shell_and_execute_dynamic_linux_commands_in_a_docker_container_during_a_docker_build from '../../../assets/blog/2026/how-to-get-a-shell-and-execute-dynamic-linux-commands-in-a-docker-container-during-a-docker-build.md?raw';
 import rawMarkdown_slay_the_spire_2_game_review from '../../../assets/blog/2026/slay-the-spire-2-game-review.md?raw';
@@ -87,6 +88,27 @@ export interface BlogData {
 type BlogRoute = Route & { data: BlogData };
 
 export const blogEntries: BlogRoute[] = [
+  {
+    path: '3d-apartment-plan-in-home-assistant',
+    title: '3D Apartment Plan in Home Assistant',
+    data: {
+      title: '3D Apartment Plan in Home Assistant',
+      author: 'Raphael Ochsenbein',
+      categories: ['Self-Hosting', 'Infrastructure', 'Programming'],
+      mainCategory: 'Self-Hosting',
+      publishedDate: '2026-12-21',
+      modifiedDate: '2026-12-21',
+      routerLink: '/blog/3d-apartment-plan-in-home-assistant',
+      content: '/assets/blog/2026/3d-apartment-plan-in-home-assistant.md',
+      contentRaw: rawMarkdown_3d_apartment_plan_in_home_assistant,
+      source:
+        'https://git.akehir.com/akehir/akehir.site/-/blob/master/src/assets/blog/2026/3d-apartment-plan-in-home-assistant.md',
+    },
+    loadComponent: () =>
+      import('./entries/2026/3d-apartment-plan-in-home-assistant.component').then(
+        c => c.ThreeDApartmentPlanInHomeAssistantComponent
+      ),
+  },
   {
     path: 'kubernetes-rolling-update-visualizer',
     title: 'Kubernetes Rolling Update Visualizer',

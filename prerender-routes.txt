@@ -4,6 +4,7 @@
 /blog/2025-gaming
 /blog/2025-homelab
 /blog/2025-review
+/blog/3d-apartment-plan-in-home-assistant
 /blog/algovernmentality
 /blog/brutalist
 /blog/chromeos-remote-debugging-firefox

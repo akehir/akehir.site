@@ -17,6 +17,11 @@
 		<priority>1.0</priority>
 	</url>
 	<url>
+		<loc>https://akehir.com/blog/3d-apartment-plan-in-home-assistant</loc>
+		<lastmod>2026-12-21T09:09:09+01:00</lastmod>
+		<priority>1.0</priority>
+	</url>
+	<url>
 		<loc>https://akehir.com/blog/kubernetes-rolling-update-visualizer</loc>
 		<lastmod>2026-12-09T09:09:09+01:00</lastmod>
 		<priority>1.0</priority>
