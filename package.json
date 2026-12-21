@@ -4,9 +4,10 @@
   "scripts": {
     "ng": "ng",
     "ake": "npm run lint:fix && npm run publish",
-    "start": "ng serve --host 0.0.0.0",
-    "build": "ng build --configuration production --progress=false",
-    "build:ssg": "ng build --configuration production --progress=false",
+    "start": "npm run generate:apartment-demo && ng serve --host 0.0.0.0",
+    "generate:apartment-demo": "node tools/generate-apartment-demo.mjs",
+    "build": "npm run generate:apartment-demo && ng build --configuration production --progress=false",
+    "build:ssg": "npm run generate:apartment-demo && ng build --configuration production --progress=false",
     "serve:ssg": "node dist/akehir/server/server.mjs",
     "test": "jest --watch=false",
     "test:watch": "jest --watch",
@@ -42,6 +43,7 @@
     "ngx-markdown": "^22.1.1",
     "postcss": "^8.5.34",
     "rxjs": "~7.8.2",
+    "three": "0.160.0",
     "tslib": "^2.9.1"
   },
   "devDependencies": {
@@ -54,6 +56,7 @@
     "@types/express": "^5.0.6",
     "@types/jest": "^30.0.0",
     "@types/node": "^26.6.11",
+    "@types/three": "^0.160.0",
     "@types/webgl2": "~0.0.12",
     "angular-eslint": "^22.8.0",
     "eslint": "^10.16.0",
