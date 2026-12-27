@@ -29,9 +29,6 @@ lintngnx:
 lintnpm:
   stage: lint
   image: registry.akehir.com/infra/node-with-chrome/node-with-chrome
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-    - if: '$CI_COMMIT_BRANCH'
   before_script:
     - npm i
   script:
@@ -40,9 +37,6 @@ lintnpm:
 testnpm:
   stage: lint
   image: registry.akehir.com/infra/node-with-chrome/node-with-chrome
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-    - if: '$CI_COMMIT_BRANCH'
   before_script:
     - npm i
   script:
